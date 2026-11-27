@@ -23,7 +23,7 @@ function Write-MaxStep {
 }
 
 $script:RootPath = $root
-$script:Version = '1.1.0'
+$script:Version = '1.5.0'
 $script:CurrentProfile = 'GAMING'
 $script:IsAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $script:IsAdmin) {
@@ -69,8 +69,15 @@ if ($hasBattery) {
     Set-WuoPowerPlan -TemplateGuid '381b4222-f694-41f0-9685-ff5bb260df2e' -FriendlyName 'Сбалансированная'
 }
 else {
-    'Desktop: High performance plan'
-    Set-WuoPowerPlan -TemplateGuid '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c' -FriendlyName 'Высокая производительность'
+    'Desktop: Ultimate Performance plan (fallback: High performance)'
+    $ultimateGuid = 'e9a42b02-d5df-448d-aa00-03f14749eb61'
+    $plans = @(Get-WuoPowerPlan)
+    if ($plans | Where-Object { $_.Guid -eq $ultimateGuid }) {
+        Set-WuoPowerPlan -TemplateGuid $ultimateGuid -FriendlyName 'Максимальная производительность'
+    }
+    else {
+        Set-WuoPowerPlan -TemplateGuid '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c' -FriendlyName 'Высокая производительность' -AllowDuplicate
+    }
 }
 "ACTIVE_PLAN=$((powercfg /getactivescheme) -join ' ')"
 
